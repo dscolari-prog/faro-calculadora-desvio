@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Calculadora Desvío de Facturación — RE/MAX FARO</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+  *{box-sizing:border-box;margin:0;padding:0;}
+
+  :root{
+    --navy:#0A1931;
+    --navy2:#112240;
+    --navy3:#1a2f4a;
+    --red:#E31E24;
+    --gold:#C8A84B;
+    --gold2:#F0D080;
+    --white:#FFFFFF;
+    --text-main:#FFFFFF;
+    --text-sec:rgba(255,255,255,0.65);
+    --text-hint:rgba(255,255,255,0.38);
+    --border:rgba(255,255,255,0.10);
+    --border2:rgba(255,255,255,0.18);
+    --card:#112240;
+    --card2:#162840;
+    --input-bg:rgba(255,255,255,0.07);
+    --input-border:rgba(255,255,255,0.18);
+    --input-focus:rgba(200,168,75,0.6);
+    --mid-bg:rgba(255,255,255,0.06);
+  }
+
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--navy);
+    color:var(--text-main);
+    min-height:100vh;
+    padding:0;
+  }
+
+  /* HEADER */
+  .header{
+    background:var(--navy);
+    border-bottom:1px solid var(--border);
+    padding:18px 24px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    position:sticky;
+    top:0;
+    z-index:10;
+  }
+  .logo-box{
+    width:40px;height:40px;
+    background:var(--red);
+    border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;font-weight:700;color:var(--white);
+    letter-spacing:-1px;flex-shrink:0;
+  }
+  .header-text h1{font-size:15px;font-weight:600;color:var(--white);line-height:1.2;}
+  .header-text p{font-size:12px;color:var(--text-sec);}
+
+  /* MAIN */
+  .main{max-width:520px;margin:0 auto;padding:28px 16px 60px;}
+
+  /* INTRO */
+  .intro{margin-bottom:28px;}
+  .intro h2{font-size:22px;font-weight:600;color:var(--white);line-height:1.3;margin-bottom:8px;}
+  .intro p{font-size:14px;color:var(--text-sec);line-height:1.6;}
+
+  /* CARD */
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:20px;
+    margin-bottom:10px;
+  }
+  .card-title{
+    font-size:11px;font-weight:600;
+    color:var(--gold);
+    text-transform:uppercase;letter-spacing:.07em;
+    margin-bottom:16px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .card-title svg{opacity:.85;}
+
+  /* FIELD */
+  .field{margin-bottom:14px;}
+  .field:last-of-type{margin-bottom:0;}
+  .field-label{font-size:13px;font-weight:500;color:var(--text-main);margin-bottom:3px;}
+  .field-hint{font-size:11px;color:var(--text-hint);margin-bottom:7px;}
+  .field-inp{display:flex;align-items:center;gap:8px;}
+  .field-inp input{
+    flex:1;
+    padding:10px 12px;
+    font-size:15px;font-family:inherit;font-weight:500;
+    background:var(--input-bg);
+    border:1px solid var(--input-border);
+    border-radius:8px;
+    color:var(--white);
+    text-align:right;
+    -moz-appearance:textfield;
+    outline:none;
+    transition:border-color .15s;
+  }
+  .field-inp input::-webkit-outer-spin-button,
+  .field-inp input::-webkit-inner-spin-button{-webkit-appearance:none;}
+  .field-inp input:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--input-focus);}
+  .field-inp input::placeholder{color:var(--text-hint);font-weight:400;}
+  .field-unit{font-size:13px;color:var(--text-sec);white-space:nowrap;min-width:76px;}
+
+  /* MID RESULT */
+  .mid-result{
+    background:var(--mid-bg);
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:10px 14px;
+    display:flex;align-items:center;justify-content:space-between;
+    margin-top:14px;
+  }
+  .mid-result .mlbl{font-size:12px;color:var(--text-sec);}
+  .mid-result .mval{font-size:22px;font-weight:600;color:var(--white);}
+  .mid-result .munit{font-size:12px;color:var(--text-hint);margin-left:4px;}
+
+  /* ARROW */
+  .arrow{text-align:center;padding:4px 0;color:var(--text-hint);font-size:22px;}
+
+  /* RESULT CARD */
+  .result-card{
+    background:linear-gradient(135deg,#0d2040 0%,#162840 100%);
+    border:2px solid var(--gold);
+    border-radius:16px;
+    padding:24px;
+    margin-top:6px;
+    position:relative;
+    overflow:hidden;
+  }
+  .result-card::before{
+    content:'';position:absolute;top:-40px;right:-40px;
+    width:140px;height:140px;
+    background:radial-gradient(circle,rgba(200,168,75,.12) 0%,transparent 70%);
+    pointer-events:none;
+  }
+  .result-eyebrow{
+    font-size:11px;font-weight:600;
+    color:var(--gold);
+    text-transform:uppercase;letter-spacing:.07em;
+    margin-bottom:10px;
+    display:flex;align-items:center;gap:6px;
+  }
+  .result-amount{
+    font-size:42px;font-weight:700;
+    color:var(--gold2);
+    line-height:1.1;margin-bottom:8px;
+    letter-spacing:-1px;
+  }
+  .result-amount.empty{font-size:20px;font-weight:400;color:var(--text-hint);}
+  .result-desc{font-size:13px;color:var(--text-sec);line-height:1.6;margin-bottom:12px;}
+  .formula-box{
+    background:rgba(0,0,0,.25);
+    border-radius:8px;
+    padding:10px 12px;
+    font-size:11px;
+    color:var(--text-hint);
+    line-height:2;
+  }
+  .formula-box span{color:var(--text-sec);font-weight:500;}
+
+  /* WHATSAPP BTN */
+  .wa-btn{
+    display:none;
+    width:100%;
+    margin-top:14px;
+    padding:14px;
+    background:#128C7E;
+    border:none;border-radius:12px;
+    color:#fff;font-size:15px;font-weight:600;font-family:inherit;
+    cursor:pointer;
+    align-items:center;justify-content:center;gap:10px;
+    transition:background .15s,transform .1s;
+  }
+  .wa-btn:hover{background:#075E54;}
+  .wa-btn:active{transform:scale(.98);}
+  .wa-btn svg{flex-shrink:0;}
+
+  /* DIVIDER */
+  hr{border:none;border-top:1px solid var(--border);margin:10px 0;}
+
+  /* FOOTER */
+  .footer{
+    text-align:center;
+    margin-top:36px;
+    font-size:11px;
+    color:var(--text-hint);
+    line-height:1.7;
+  }
+  .footer span{color:var(--red);font-weight:600;}
+
+  @media(max-width:400px){
+    .result-amount{font-size:32px;}
+    .field-inp input{font-size:14px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-box">F</div>
+  <div class="header-text">
+    <h1>RE/MAX FARO</h1>
+    <p>Calculadora de desvío de facturación</p>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="intro">
+    <h2>¿Cuánto dejaste de facturar por no fidelizar compradores?</h2>
+    <p>Completá todos los campos con tus datos reales. El resultado muestra el desvío de facturación estimado en el período.</p>
+  </div>
+
+  <!-- CARD 1: CARTERA -->
+  <div class="card">
+    <div class="card-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+      Datos de cartera
+    </div>
+
+    <div class="field">
+      <div class="field-label">Cartera activa</div>
+      <div class="field-hint">Cantidad de propiedades activas en tu cartera</div>
+      <div class="field-inp">
+        <input type="number" id="cartera" placeholder="ej. 25" min="1" oninput="calcular()"/>
+        <span class="field-unit">propiedades</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">Meses en curso</div>
+      <div class="field-hint">Período que querés analizar</div>
+      <div class="field-inp">
+        <input type="number" id="meses" placeholder="ej. 3" min="1" oninput="calcular()"/>
+        <span class="field-unit">meses</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">Consultas por propiedad por mes</div>
+      <div class="field-hint">Promedio de consultas que recibe cada propiedad mensualmente</div>
+      <div class="field-inp">
+        <input type="number" id="consultas" placeholder="ej. 3" min="0.1" step="0.5" oninput="calcular()"/>
+        <span class="field-unit">consultas</span>
+      </div>
+    </div>
+
+    <div class="mid-result">
+      <span class="mlbl">Total de consultas en el período</span>
+      <div>
+        <span class="mval" id="r_cons">—</span>
+        <span class="munit" id="r_cons_u"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow">↓</div>
+
+  <!-- CARD 2: FIDELIZACIÓN -->
+  <div class="card">
+    <div class="card-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Fidelización
+    </div>
+
+    <div class="field">
+      <div class="field-label">% de compradores a fidelizar</div>
+      <div class="field-hint">Porcentaje de consultas que convertís en cliente fidelizado</div>
+      <div class="field-inp">
+        <input type="number" id="pct_fidel" placeholder="ej. 10" min="0.1" max="100" step="0.5" oninput="calcular()"/>
+        <span class="field-unit">%</span>
+      </div>
+    </div>
+
+    <div class="mid-result">
+      <span class="mlbl">Compradores fidelizados estimados</span>
+      <div>
+        <span class="mval" id="r_fidel">—</span>
+        <span class="munit" id="r_fidel_u"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow">↓</div>
+
+  <!-- CARD 3: EFECTIVIDAD -->
+  <div class="card">
+    <div class="card-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+      Efectividad de cierre
+    </div>
+
+    <div class="field">
+      <div class="field-label">% de efectividad de cierre</div>
+      <div class="field-hint">De los compradores fidelizados, ¿cuántos terminan comprando?</div>
+      <div class="field-inp">
+        <input type="number" id="pct_efect" placeholder="ej. 20" min="0.1" max="100" step="0.5" oninput="calcular()"/>
+        <span class="field-unit">%</span>
+      </div>
+    </div>
+
+    <div class="mid-result">
+      <span class="mlbl">Búsquedas cerradas (operaciones)</span>
+      <div>
+        <span class="mval" id="r_cierres">—</span>
+        <span class="munit" id="r_cierres_u"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow">↓</div>
+
+  <!-- CARD 4: TICKET -->
+  <div class="card">
+    <div class="card-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v12M9 9h4.5a1.5 1.5 0 1 1 0 3H10a1.5 1.5 0 1 0 0 3H15"/></svg>
+      Ticket promedio
+    </div>
+
+    <div class="field">
+      <div class="field-label">Ticket promedio por operación</div>
+      <div class="field-hint">Valor promedio de las propiedades que operás (en USD)</div>
+      <div class="field-inp">
+        <input type="number" id="ticket" placeholder="ej. 80000" min="1000" step="1000" oninput="calcular()"/>
+        <span class="field-unit">USD</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow">↓</div>
+
+  <!-- RESULTADO FINAL -->
+  <div class="result-card">
+    <div class="result-eyebrow">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Desvío de facturación — comisión 3%
+    </div>
+    <div class="result-amount empty" id="r_desvio">Completá todos los campos</div>
+    <div class="result-desc" id="r_desc"></div>
+    <div class="formula-box" id="r_formula" style="display:none;"></div>
+  </div>
+
+  <button class="wa-btn" id="wa-btn" onclick="compartir()">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.117.554 4.107 1.523 5.84L.057 23.882a.5.5 0 0 0 .612.612l6.043-1.467A11.946 11.946 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.882a9.887 9.887 0 0 1-5.031-1.371l-.36-.214-3.732.906.924-3.637-.234-.374A9.847 9.847 0 0 1 2.118 12C2.118 6.533 6.533 2.118 12 2.118S21.882 6.533 21.882 12 17.467 21.882 12 21.882z"/></svg>
+    Compartir por WhatsApp
+  </button>
+
+  <div class="footer">
+    <p>Calculadora de facturación · <span>RE/MAX FARO</span> · Santa Fe, Argentina</p>
+    <p>El resultado es una estimación basada en los datos ingresados.</p>
+  </div>
+
+</div>
+
+<script>
+function fmt(n){return Math.round(n).toLocaleString('es-AR');}
+function fmtUSD(n){return 'USD '+Math.round(n).toLocaleString('es-AR');}
+function getVal(id){return parseFloat(document.getElementById(id).value);}
+
+function calcular(){
+  const cartera=getVal('cartera');
+  const meses=getVal('meses');
+  const consultas=getVal('consultas');
+  const pf=getVal('pct_fidel');
+  const pe=getVal('pct_efect');
+  const ticket=getVal('ticket');
+
+  const c1=!isNaN(cartera)&&cartera>0;
+  const c2=!isNaN(meses)&&meses>0;
+  const c3=!isNaN(consultas)&&consultas>0;
+  const c4=!isNaN(pf)&&pf>0;
+  const c5=!isNaN(pe)&&pe>0;
+  const c6=!isNaN(ticket)&&ticket>0;
+
+  const tot_cons=(c1&&c2&&c3)?cartera*meses*consultas:null;
+  const fidelizados=(tot_cons!==null&&c4)?tot_cons*(pf/100):null;
+  const cierres=(fidelizados!==null&&c5)?fidelizados*(pe/100):null;
+  const desvio=(cierres!==null&&c6)?cierres*ticket*0.03:null;
+
+  const el=(id,t,u)=>{
+    document.getElementById(id).textContent=t==='—'?'—':fmt(t);
+    const uid=id+'_u';
+    if(document.getElementById(uid)) document.getElementById(uid).textContent=t==='—'?'':u;
+  };
+
+  el('r_cons',tot_cons!==null?tot_cons:'—','consultas');
+  el('r_fidel',fidelizados!==null?fidelizados:'—','compradores');
+  el('r_cierres',cierres!==null?cierres:'—','operaciones');
+
+  const rd=document.getElementById('r_desvio');
+  const rdesc=document.getElementById('r_desc');
+  const rform=document.getElementById('r_formula');
+  const wabtn=document.getElementById('wa-btn');
+
+  const allOk=c1&&c2&&c3&&c4&&c5&&c6;
+
+  if(allOk){
+    rd.textContent=fmtUSD(desvio);
+    rd.className='result-amount';
+    rdesc.textContent=
+      fmt(cierres)+' operaciones × USD '+fmt(ticket)+' × 3% = '+fmtUSD(desvio)+' no facturados en el período.';
+    rform.style.display='block';
+    rform.innerHTML=
+      '<span>'+fmt(cartera)+'</span> prop. × <span>'+fmt(meses)+'</span> mes × <span>'+consultas+'</span> cons./prop. = <span>'+fmt(tot_cons)+'</span> consultas'+
+      ' &rarr; &times;<span>'+pf+'%</span> = <span>'+fmt(fidelizados)+'</span> fidelizados'+
+      ' &rarr; &times;<span>'+pe+'%</span> = <span>'+fmt(cierres)+'</span> cierres'+
+      ' &rarr; &times; USD<span>'+fmt(ticket)+'</span> &times;3% = <span style="color:#F0D080;font-weight:600;">'+fmtUSD(desvio)+'</span>';
+    wabtn.style.display='flex';
+  } else {
+    rd.textContent='Completá todos los campos';
+    rd.className='result-amount empty';
+    rdesc.textContent='';
+    rform.style.display='none';
+    wabtn.style.display='none';
+  }
+}
+
+function compartir(){
+  const cartera=document.getElementById('cartera').value;
+  const meses=document.getElementById('meses').value;
+  const consultas=document.getElementById('consultas').value;
+  const pf=document.getElementById('pct_fidel').value;
+  const pe=document.getElementById('pct_efect').value;
+  const ticket=document.getElementById('ticket').value;
+  const desvio=document.getElementById('r_desvio').textContent;
+  const cierres=document.getElementById('r_cierres').textContent;
+  const totcons=document.getElementById('r_cons').textContent;
+
+  const msg=encodeURIComponent(
+    '📊 *Desvío de facturación — RE/MAX FARO*\n\n'+
+    '🏠 Cartera activa: '+cartera+' propiedades\n'+
+    '📅 Período: '+meses+' mes/es\n'+
+    '📞 Consultas por prop/mes: '+consultas+'\n'+
+    '📋 Total consultas: '+totcons+'\n'+
+    '🤝 % Fidelización: '+pf+'%\n'+
+    '✅ % Efectividad de cierre: '+pe+'%\n'+
+    '💰 Ticket promedio: USD '+ticket+'\n\n'+
+    '📌 Operaciones no concretadas: '+cierres+'\n'+
+    '🚨 *Desvío de facturación: '+desvio+'*\n\n'+
+    '💡 Esto es lo que dejaste de facturar por no fidelizar compradores.\n'+
+    'El sistema de fidelización RE/MAX FARO puede cambiar ese número. 📈'
+  );
+  window.open('https://wa.me/?text='+msg,'_blank');
+}
+</script>
+</body>
+</html>
